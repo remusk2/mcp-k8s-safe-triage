@@ -1,0 +1,33 @@
+# The only permissions the server needs. No access to Secrets or ConfigMaps, and nothing that can write.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: safe-triage
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: safe-triage
+  namespace: safe-triage
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: safe-triage-readonly
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events, nodes, serviceaccounts]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: safe-triage-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: safe-triage-readonly
+subjects:
+  - kind: ServiceAccount
+    name: safe-triage
+    namespace: safe-triage

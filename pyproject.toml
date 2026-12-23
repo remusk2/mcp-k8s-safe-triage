@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-k8s-safe-triage"
+version = "0.1.0"
+description = "Read-only Kubernetes and EKS diagnostic MCP server that redacts secrets before output reaches an LLM."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Remus Kalathil" }]
+keywords = ["mcp", "kubernetes", "eks", "sre", "aws", "bedrock", "agentcore", "devops"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Monitoring",
+]
+dependencies = ["mcp>=2.3,<3", "kubernetes>=31,<38"]
+
+[project.urls]
+Homepage = "https://github.com/remusk2/mcp-k8s-safe-triage"
+Issues = "https://github.com/remusk2/mcp-k8s-safe-triage/issues"
+
+[project.scripts]
+mcp-k8s-safe-triage = "mcp_k8s_safe_triage.server:main"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "deploy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
