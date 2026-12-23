@@ -1,0 +1,4 @@
+  2500 chars   with prefix    0.097s   without  0.00007s
+  5000 chars   with prefix    0.382s   without  0.00014s
+ 10000 chars   with prefix    1.529s   without  0.00028s
+ 20000 chars   with prefix    6.177s   without  0.00053s

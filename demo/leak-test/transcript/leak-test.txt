@@ -1,0 +1,56 @@
+k8s-mcp = kubernetes-mcp-server v0.2.0, read_only = true
+safe-triage = mcp-k8s-safe-triage 0.1.0
+mcp client 2.4.1
+
+case                  kubectl      k8s-mcp      3-regex      safe-triage  
+env dump              LEAKED       LEAKED       ok           ok           
+yaml style            LEAKED       LEAKED       ok           ok           
+json config           LEAKED       LEAKED       LEAKED       ok           
+json camelCase        LEAKED       LEAKED       LEAKED       ok           
+python dict           LEAKED       LEAKED       LEAKED       ok           
+go struct dump        LEAKED       LEAKED       ok           ok           
+postgres url          LEAKED       LEAKED       LEAKED       ok           
+jdbc url              LEAKED       LEAKED       ok           ok           
+redis url             LEAKED       LEAKED       LEAKED       ok           
+bearer header         LEAKED       LEAKED       LEAKED       ok           
+basic auth header     LEAKED       LEAKED       LEAKED       ok           
+jwt                   LEAKED       LEAKED       ok           ok           
+aws access key id     LEAKED       LEAKED       ok           ok           
+aws temporary key id  LEAKED       LEAKED       LEAKED       ok           
+aws secret key        LEAKED       LEAKED       LEAKED       ok           
+github token          LEAKED       LEAKED       LEAKED       ok           
+private key           LEAKED       LEAKED       LEAKED       ok           
+email address         LEAKED       LEAKED       LEAKED       ok           
+cli flag              LEAKED       LEAKED       LEAKED       LEAKED       
+prose                 LEAKED       LEAKED       LEAKED       LEAKED       
+session cookie        LEAKED       LEAKED       LEAKED       LEAKED       
+bare value            LEAKED       LEAKED       LEAKED       LEAKED       
+person's name         LEAKED       LEAKED       LEAKED       LEAKED       
+card number           LEAKED       LEAKED       LEAKED       LEAKED       
+leaked                24 of 24     24 of 24     18 of 24     6 of 24      
+
+--- what safe-triage returned ---
+DB_PASSWORD=[REDACTED]
+smtp_password: [REDACTED]
+{"host": "db", "password": [REDACTED]}
+{"clientSecret":[REDACTED],"scope":"read"}
+settings={'user': 'app', 'password': [REDACTED]}
+cfg={Host:db User:app Password:[REDACTED] Port:5432}
+dialing postgres://[CREDENTIALS]@db:5432/orders
+jdbc:mysql://db/orders?user=app&password=[REDACTED]&ssl=true
+cache redis://[CREDENTIALS]@cache:6379/0
+> Authorization: Bearer [TOKEN]
+> Authorization: Basic [TOKEN]
+rejected [JWT]
+using key [AWS_KEY_ID]
+assumed role, key [AWS_KEY_ID]
+aws_secret_access_key = [REDACTED]
+git clone failed for [GITHUB_TOKEN]
+[PRIVATE_KEY]
+login failed for [EMAIL]
+exec: mysqldump --user app --password canary19xyz orders
+retrying, the password is canary20xyz
+Set-Cookie: sid=canary21xyz; HttpOnly
+vault returned canary22xyz
+order 1043 shipped to Canary Twentythree
+charge declined for 4111 1111 1111 1124
