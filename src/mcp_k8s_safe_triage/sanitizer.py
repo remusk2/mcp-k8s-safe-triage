@@ -1,4 +1,4 @@
-"""Best-effort redaction of credentials and email addresses in cluster output."""
+"""Best-effort redaction of credentials, card numbers and email addresses in cluster output."""
 
 import re
 from typing import Any
@@ -8,6 +8,27 @@ _KEY = (
     r"(?:password|passwd|pwd|passphrase|secret|token|api[_-]?key|access[_-]?key|private[_-]?key"
     r"|credentials?)(?:[_-]?(?:id|key|value))?"
 )
+
+_COOKIE = r"[^\s=;,\"'\[\]]{1,128}=[^\s;,\"'\]]*"
+# Words that follow a flag name in an error message, as in "--password is required".
+_NOT_A_VALUE = (
+    r"(?:is|was|are|must|not|cannot|can't|requires?|required|needs|and|or|has|flags?|options?|to|in|for|with)"
+)
+
+
+def _passes_luhn(digits: str) -> bool:
+    total = 0
+    for i, digit in enumerate(reversed(digits)):
+        n = int(digit) * (1 + i % 2)
+        total += n - 9 if n > 9 else n
+    return total % 10 == 0
+
+
+def _redact_card(match: re.Match) -> str:
+    # Card-style grouping is a strong enough sign on its own. A plain run of digits could be any ID.
+    text = match.group()
+    return "[CARD_NUMBER]" if not text.isdigit() or _passes_luhn(text) else text
+
 
 # Order matters: whole blocks and known formats first, then the generic key=value rule.
 _PATTERNS = [
@@ -27,6 +48,25 @@ _PATTERNS = [
     # The greedy match runs to the last @, so passwords that contain @ are covered too.
     (re.compile(r"(\b[a-z][a-z0-9+.-]{1,20}://)[^\s/'\"]*@", re.IGNORECASE), r"\1[CREDENTIALS]@"),
     (re.compile(r"\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}", re.IGNORECASE), r"\1 [TOKEN]"),
+    (
+        re.compile(rf"(\bCookie[\"']?\s*[:=]\s*[\[\"']{{0,2}}){_COOKIE}(?:;\s*{_COOKIE})*", re.IGNORECASE),
+        r"\1[COOKIES]",
+    ),
+    (
+        # The bounded prefix keeps long runs of dashes from going quadratic.
+        re.compile(
+            rf"((?<![\w-])--?[\w-]{{0,40}}?{_KEY}\s+)(?!-|\[|{_NOT_A_VALUE}(?:\s|$))(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s\"',;]+)",
+            re.IGNORECASE,
+        ),
+        r"\1[REDACTED]",
+    ),
+    (
+        re.compile(
+            r"(?<![\w.-])(?:[2-6]\d{3}([ -])\d{4}\1\d{4}\1\d{4}|3[47]\d{2}([ -])\d{6}\2\d{5}"
+            r"|(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2}|6011|65\d{2})\d{12}|3[47]\d{13})(?![\w-]|\.\d)"
+        ),
+        _redact_card,
+    ),
     (
         re.compile(
             rf"(?P<key>{_KEY})(?P<sep>\\?[\"']?\s*(?:=>|[:=])\s*)"

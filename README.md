@@ -66,7 +66,7 @@ flowchart LR
 - **One scrubber for everything.** Every result and Kubernetes error passes through it.
 
 It redacts AWS access key IDs, JWTs, bearer and basic auth, private keys, GitHub and Slack tokens, `sk-` API keys,
-passwords in URLs, email addresses, and values next to names like `password`, `secret`, `token` or `api_key`,
+passwords in URLs and command-line flags, cookies, card numbers, email addresses, and values next to names like `password`, `secret`, `token` or `api_key`,
 including inside JSON.
 
 ### Limits

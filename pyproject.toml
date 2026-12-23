@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mcp-k8s-safe-triage"
-version = "0.1.0"
+version = "0.1.1"
 description = "Read-only Kubernetes and EKS diagnostic MCP server that redacts secrets before output reaches an LLM."
 readme = "README.md"
 requires-python = ">=3.11"

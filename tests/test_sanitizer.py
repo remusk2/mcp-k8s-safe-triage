@@ -37,6 +37,17 @@ PEM = "-----BEGIN RSA PRIVATE " + "KEY-----\nMIIhunter2\nabcd\n-----END RSA PRIV
         (PEM[:50], "MIIhunter2"),
         (PEM[40:], "abcd"),
         ("login failed for jane.doe@example.com", "jane.doe"),
+        ("mysqldump --user app --password hunter2 orders", "hunter2"),
+        ("run --db-password 'two words hunter2' now", "hunter2"),
+        ("curl --api-key hunter2", "hunter2"),
+        ("Set-Cookie: sid=hunter2; HttpOnly", "hunter2"),
+        ("Cookie: theme=dark; sid=hunter2; lang=en", "hunter2"),
+        ('{"cookie": "sid=hunter2"}', "hunter2"),
+        ("map[Cookie:[sid=hunter2] Host:[db]]", "hunter2"),
+        ("declined for 4111 1111 1111 1111", "1111 1111"),
+        ("declined for 4111-1111-1111-1111", "1111-1111"),
+        ("declined for 4111111111111111", "41111111"),
+        ("declined for 378282246310005", "37828224"),
     ],
 )
 def test_redacts(text, secret):
@@ -54,6 +65,14 @@ def test_redacts(text, secret):
         'Failed to pull image "registry.example.com/app@sha256:abc123": not found',
         "0/3 nodes are available: 3 Insufficient memory.",
         "tokens: 500, max_tokens: 1000",
+        "error: --password is required",
+        "unknown flag --token, --secret-file not set",
+        "--password must be set when --user is used",
+        "cookie: invalid format",
+        "ts=1766480000123456789 trace=4111111111111112",
+        "request 4111111111111111-abc took 4111111111111111.5 ms",
+        "pod uid 658f9e75-f4f9-4f62-babe-0d8a99219152",
+        "2026-12-23 08:32:26 1234 5678 retries",
     ],
 )
 def test_leaves_diagnostic_text_alone(text):
@@ -77,7 +96,24 @@ def test_scrubs_nested_values():
 
 
 @pytest.mark.parametrize(
-    "chunk", ["a", "password", "a.", "a@", "eyJ", "=", "x://", "-----BEGIN PRIVATE KEY-----", '\\"']
+    "chunk",
+    [
+        "a",
+        "password",
+        "a.",
+        "a@",
+        "eyJ",
+        "=",
+        "x://",
+        "-----BEGIN PRIVATE KEY-----",
+        '\\"',
+        "-",
+        "--password ",
+        "--a",
+        "Cookie: a=b; ",
+        "4111 ",
+        "4",
+    ],
 )
 def test_hostile_input_is_not_slow(chunk):
     text = (chunk * 20_000)[:20_000]
