@@ -5,6 +5,10 @@ errors before they reach the model.
 
 Works with any MCP client that runs stdio servers: Claude Desktop, Claude Code, Cursor, Kiro, or your own agent.
 
+![Raw pod logs show a database password and an API key; the same logs through the server have both redacted](https://raw.githubusercontent.com/remusk2/mcp-k8s-safe-triage/main/demo/demo.gif)
+
+Real output from a kind cluster, with made-up credentials. The files to reproduce it are in [`demo/`](https://github.com/remusk2/mcp-k8s-safe-triage/tree/main/demo).
+
 ## Quick start
 
 You need [uv](https://docs.astral.sh/uv/) and a working kubeconfig. Add this to your client's MCP config

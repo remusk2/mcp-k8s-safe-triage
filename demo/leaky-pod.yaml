@@ -1,0 +1,18 @@
+# A crashing pod that logs made-up credentials.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: payments-api
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: [sh, -c]
+      args:
+        - |
+          echo 'starting payments-api v2.4.1'
+          echo 'db: postgres://payments:S3cr3t-Pa55@orders-db:5432/orders'
+          echo 'config: {"region": "us-east-1", "api_key": "ak-9f8a7b6c5d4e"}'
+          echo 'FATAL: lookup orders-db: no such host'
+          exit 1
